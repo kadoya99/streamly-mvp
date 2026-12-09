@@ -1,0 +1,22 @@
+rules_version = '2';
+service cloud.firestore {
+  match /databases/{database}/documents {
+    function signedIn() { return request.auth != null; }
+
+    match /users/{uid} {
+      allow read, write: if signedIn() && request.auth.uid == uid;
+    }
+
+    match /clicks/{clickId} {
+      allow create: if signedIn()
+        && request.resource.data.keys().hasAll(['at', 'showId', 'title', 'serviceId', 'kind'])
+        && request.resource.data.keys().hasOnly(['at', 'showId', 'title', 'serviceId', 'kind'])
+        && request.resource.data.at == request.time
+        && request.resource.data.showId is string
+        && request.resource.data.title is string
+        && request.resource.data.serviceId is string
+        && request.resource.data.kind in ['assinatura', 'aluguel', 'compra'];
+      allow read, update, delete: if false;
+    }
+  }
+}

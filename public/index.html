@@ -1,0 +1,2167 @@
+<!doctype html>
+<html lang="pt-BR">
+  <head>
+    <meta charset="utf-8" />
+    <meta name="viewport" content="width=device-width,initial-scale=1" />
+    <link rel="preconnect" href="https://fonts.googleapis.com" />
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+    <link href="https://fonts.googleapis.com/css2?family=Poppins:wght@400;500;600;700;800;900&display=swap" rel="stylesheet" />
+    <title>streamly — onde assistir</title>
+    <link rel="icon" href="/logo.svg" type="image/svg+xml">
+    <style>
+      :root {
+        color-scheme: dark;
+        --bg: #07060b;
+        --panel: #100e17;
+        --panel2: #17141f;
+        --accent: #c084fc;
+        --primary: linear-gradient(to right, #a855f7, #d946ef);
+        --muted: #b4adc4;
+        --line: #2a2436;
+        --light: #f5f2f8;
+      }
+      * {
+        box-sizing: border-box;
+      }
+      html {
+        scroll-behavior: smooth;
+      }
+      body {
+        margin: 0;
+        background: var(--bg);
+        color: #ffffff;
+        font:
+          15px system-ui,
+          -apple-system,
+          "Segoe UI",
+          sans-serif;
+      }
+      button,
+      input {
+        font: inherit;
+      }
+      button {
+        cursor: pointer;
+      }
+      button:focus-visible,
+      input:focus-visible,
+      a:focus-visible {
+        outline: 3px solid var(--accent);
+        outline-offset: 3px;
+      }
+      [hidden] {
+        display: none !important;
+      }
+      .app {
+        min-height: 100vh;
+      }
+      header {
+        position: fixed;
+        z-index: 20;
+        inset: 0 0 auto;
+        display: flex;
+        align-items: center;
+        gap: 26px;
+        padding: 16px 4vw;
+        background: linear-gradient(#07060bdb, #07060b88);
+        transition:
+          background 0.2s,
+          backdrop-filter 0.2s;
+      }
+      header.scrolled {
+        background: #07060bf2;
+        backdrop-filter: blur(12px);
+        border-bottom: 1px solid #2a243688;
+      }
+      .brand {
+        background: linear-gradient(to right, #c084fc, #e879f9);
+        color: transparent;
+        background-clip: text;
+        -webkit-background-clip: text;
+        font-weight: 800;
+        font-size: 25px;
+        letter-spacing: -1.5px;
+        text-decoration: none;
+      }
+      nav {
+        display: flex;
+        align-items: center;
+        gap: 20px;
+        flex: 1;
+      }
+      nav button,
+      .avatar-button,
+      .search-toggle {
+        border: 0;
+        background: none;
+        color: inherit;
+      }
+      nav button {
+        position: relative;
+        padding: 10px 2px;
+        color: #c4d3d7;
+        font-weight: 650;
+      }
+      nav button svg {
+        display: none;
+      }
+      nav button.active {
+        color: #fff;
+      }
+      nav button.active:after {
+        position: absolute;
+        content: "";
+        height: 3px;
+        background: var(--accent);
+        border-radius: 3px;
+        inset: auto 0 0;
+      }
+      .header-right {
+        display: flex;
+        align-items: center;
+        gap: 14px;
+      }
+      .search-wrap {
+        display: flex;
+        align-items: center;
+        position: relative;
+      }
+      .search-wrap input {
+        width: 38px;
+        height: 40px;
+        padding: 0 38px 0 12px;
+        border: 1px solid transparent;
+        border-radius: 22px;
+        background: transparent;
+        color: white;
+        transition:
+          width 0.2s,
+          border-color 0.2s,
+          background 0.2s;
+      }
+      .search-wrap input:focus,
+      .search-wrap input:not(:placeholder-shown) {
+        width: 230px;
+        background: #100e17;
+        border-color: var(--line);
+      }
+      .search-submit {
+        position: absolute;
+        right: 2px;
+        width: 36px;
+        height: 36px;
+        border: 0;
+        background: none;
+        color: #ffffff;
+        display: grid;
+        place-items: center;
+      }
+      .search-submit svg {
+        width: 20px;
+        height: 20px;
+      }
+      .clear-search {
+        position: absolute;
+        right: 38px;
+        background: none;
+        border: 0;
+        color: var(--muted);
+        font-size: 22px;
+      }
+      .avatar-button {
+        padding: 0;
+        border-radius: 50%;
+        display: grid;
+        place-items: center;
+      }
+      .avatar {
+        width: 38px;
+        height: 38px;
+        object-fit: cover;
+        border-radius: 50%;
+        background: #4b2b70;
+        color: #fff;
+        display: grid;
+        place-items: center;
+        font-weight: 700;
+      }
+      .avatar.large {
+        width: 88px;
+        height: 88px;
+        font-size: 34px;
+      }
+      main {
+        padding: 0 4vw 64px;
+      }
+      .view {
+        display: none;
+      }
+      .view.active {
+        display: block;
+      }
+      .view:not(#home) {
+        padding-top: 100px;
+      }
+      #home {
+        padding-top: 0;
+      }
+      .hero {
+        position: relative;
+        width: 100vw;
+        margin-left: -4vw;
+        min-height: 70vh;
+        display: flex;
+        align-items: flex-end;
+        background-color: #18303d;
+        background-position: center 35%;
+        background-size: cover;
+      }
+      .hero:after {
+        content: "";
+        position: absolute;
+        inset: 0;
+        background:
+          linear-gradient(0deg, var(--bg) 0%, #07060bc7 26%, transparent 76%),
+          linear-gradient(90deg, #07060bd9 0%, #07060b66 45%, transparent 88%);
+        pointer-events: none;
+      }
+      .hero-copy {
+        position: relative;
+        z-index: 1;
+        width: min(680px, 88vw);
+        padding: 110px 4vw 32px;
+      }
+      .eyebrow {
+        color: var(--accent);
+        font-size: 13px;
+        font-weight: 750;
+        letter-spacing: 0.04em;
+      }
+      .hero h1 {
+        font-size: clamp(30px, 4.3vw, 48px);
+        line-height: 1.05;
+        letter-spacing: -1.7px;
+        margin: 8px 0 12px;
+      }
+      .meta {
+        color: #ffffff;
+        font-size: 14px;
+      }
+      .provider-logos {
+        display: flex;
+        gap: 8px;
+        align-items: center;
+        margin: 12px 0;
+      }
+      .provider-logo {
+        height: 28px;
+        max-width: 90px;
+        padding: 4px 7px;
+        border-radius: 5px;
+        background: var(--light);
+        object-fit: contain;
+      }
+      .overview {
+        color: #b4adc4;
+        line-height: 1.55;
+        max-width: 600px;
+        display: -webkit-box;
+        -webkit-line-clamp: 3;
+        -webkit-box-orient: vertical;
+        overflow: hidden;
+        margin: 8px 0;
+      }
+      .actions {
+        display: flex;
+        gap: 10px;
+        margin-top: 16px;
+      }
+      .button,
+      .chip {
+        border: 1px solid var(--line);
+        border-radius: 6px;
+        padding: 10px 16px;
+        background: var(--panel2);
+        color: #ffffff;
+        text-decoration: none;
+      }
+      .button.primary,
+      .chip.active {
+        /* tons do roxo/fúcsia do portfólio um degrau mais escuros: texto branco precisa de contraste AA */
+        background: linear-gradient(to right, #9333ea, #c026d3);
+        border-color: transparent;
+        color: #ffffff;
+        font-weight: 750;
+      }
+      .section {
+        margin: 28px 0;
+      }
+      .section-head {
+        display: flex;
+        align-items: center;
+        justify-content: space-between;
+        margin-bottom: 12px;
+      }
+      .section-head h2,
+      .view-title {
+        font-size: 20px;
+        letter-spacing: -0.45px;
+        margin: 0;
+        font-weight: 750;
+      }
+      .text-link {
+        color: var(--accent);
+        background: none;
+        border: 0;
+        text-decoration: none;
+      }
+      .shelf {
+        display: flex;
+        gap: 16px;
+        overflow-x: auto;
+        padding: 3px 2px 14px;
+        scroll-snap-type: x mandatory;
+      }
+      .movie {
+        flex: 0 0 164px;
+        min-width: 0;
+        padding: 0;
+        text-align: left;
+        color: inherit;
+        background: none;
+        border: 0;
+        scroll-snap-align: start;
+      }
+      .poster-wrap {
+        position: relative;
+        aspect-ratio: 2/3;
+        border-radius: 6px;
+        overflow: hidden;
+        background: #17141f;
+        transition:
+          transform 0.16s,
+          outline-color 0.16s;
+        outline: 2px solid transparent;
+        outline-offset: 2px;
+      }
+      .movie:hover .poster-wrap,
+      .movie:focus-visible .poster-wrap {
+        transform: translateY(-4px);
+        outline-color: var(--accent);
+      }
+      .poster {
+        display: grid;
+        width: 100%;
+        height: 100%;
+        object-fit: cover;
+        place-items: center;
+      }
+      .poster-fallback {
+        padding: 16px;
+        text-align: center;
+        font-weight: 700;
+        background: linear-gradient(145deg, #2b1f3d, #100e17);
+      }
+      .service-badge {
+        position: absolute;
+        top: 8px;
+        left: 8px;
+        height: 28px;
+        max-width: 92px;
+        padding: 4px 7px;
+        border-radius: 4px;
+        background: var(--light);
+        object-fit: contain;
+      }
+      .rent-badge {
+        position: absolute;
+        top: 8px;
+        left: 8px;
+        background: var(--light);
+        color: #17141f;
+        border-radius: 4px;
+        padding: 5px 8px;
+        font-size: 11px;
+        font-weight: 700;
+      }
+      .movie-info {
+        padding-top: 9px;
+      }
+      .movie-info strong {
+        display: -webkit-box;
+        -webkit-line-clamp: 2;
+        -webkit-box-orient: vertical;
+        overflow: hidden;
+        line-height: 1.28;
+      }
+      .small {
+        font-size: 12px;
+        color: var(--muted);
+        line-height: 1.45;
+        margin-top: 5px;
+      }
+      .chips {
+        display: flex;
+        gap: 8px;
+        overflow-x: auto;
+        padding: 3px 2px 10px;
+      }
+      .chip {
+        flex: none;
+        padding: 8px 13px;
+      }
+      .filter-note {
+        display: flex;
+        gap: 6px;
+        color: var(--muted);
+        font-size: 13px;
+        margin: 8px 0 16px;
+      }
+      .filter-note button {
+        padding: 0;
+        border: 0;
+        background: none;
+        color: var(--accent);
+      }
+      .grid {
+        display: grid;
+        grid-template-columns: repeat(auto-fill, minmax(146px, 1fr));
+        gap: 22px 16px;
+        margin-top: 18px;
+      }
+      .grid .movie {
+        width: 100%;
+      }
+      .browse-more {
+        display: flex;
+        justify-content: center;
+        margin: 24px 0;
+      }
+      .browse-more .button {
+        min-width: 220px;
+      }
+      .msg {
+        color: var(--muted);
+        padding: 20px 0;
+      }
+      .skeleton {
+        border-radius: 6px;
+        background: linear-gradient(100deg, #17141f 25%, #2a2436 45%, #17141f 65%);
+        background-size: 220% 100%;
+        animation: pulse 1.4s ease infinite;
+      }
+      .skeleton-banner {
+        height: 70vh;
+        min-height: 420px;
+      }
+      .skeleton-card {
+        flex: 0 0 164px;
+        aspect-ratio: 2/3;
+      }
+      .skeleton-grid {
+        height: 260px;
+      }
+      .detail-hero {
+        position: relative;
+        min-height: 340px;
+        margin: 0 -4vw 22px;
+        padding: 120px 4vw 28px;
+        background-size: cover;
+        background-position: center 35%;
+      }
+      .detail-hero:before {
+        content: "";
+        position: absolute;
+        inset: 0;
+        background:
+          linear-gradient(0deg, var(--bg), transparent 82%), linear-gradient(90deg, #07060be8, transparent);
+      }
+      .detail-top {
+        position: relative;
+        display: flex;
+        align-items: flex-end;
+        gap: 22px;
+      }
+      .detail-poster {
+        width: 150px;
+        aspect-ratio: 2/3;
+        object-fit: cover;
+        border-radius: 6px;
+        background: #17141f;
+      }
+      .detail-copy h1 {
+        font-size: 36px;
+        letter-spacing: -1px;
+        margin: 0 0 10px;
+      }
+      .tag {
+        display: inline-block;
+        margin: 8px 5px 0 0;
+        padding: 5px 9px;
+        border: 1px solid var(--line);
+        border-radius: 20px;
+        color: #ffffff;
+        font-size: 12px;
+      }
+      .detail-section {
+        max-width: 1050px;
+      }
+      .card {
+        padding: 20px 0;
+        border-top: 1px solid var(--line);
+        margin: 20px 0;
+      }
+      .card h2 {
+        font-size: 20px;
+      }
+      .prov-grid {
+        display: grid;
+        grid-template-columns: repeat(auto-fit, minmax(210px, 1fr));
+        gap: 10px;
+        margin-top: 12px;
+      }
+      .prov {
+        display: grid;
+        grid-template-columns: 42px 1fr;
+        align-items: center;
+        gap: 3px 12px;
+        padding: 12px;
+        background: #100e17;
+        border: 1px solid var(--line);
+        border-radius: 7px;
+      }
+      .prov img {
+        grid-row: span 2;
+        width: 40px;
+        height: 40px;
+        padding: 4px;
+        border-radius: 5px;
+        background: var(--light);
+        object-fit: contain;
+      }
+      .prov .button,
+      .prov .small {
+        grid-column: 2;
+        justify-self: start;
+      }
+      .profile-head {
+        display: flex;
+        align-items: center;
+        gap: 18px;
+        margin-bottom: 24px;
+      }
+      .profile-head h1 {
+        font-size: 28px;
+        margin: 0 0 4px;
+      }
+      .services-grid {
+        display: grid;
+        grid-template-columns: repeat(auto-fill, minmax(175px, 1fr));
+        gap: 10px;
+      }
+      .service-card {
+        display: flex;
+        align-items: center;
+        gap: 12px;
+        text-align: left;
+        padding: 12px;
+        background: #100e17;
+        color: inherit;
+        border: 1px solid var(--line);
+        border-radius: 7px;
+      }
+      .service-card[aria-pressed="true"] {
+        border: 2px solid var(--accent);
+        padding: 11px;
+      }
+      .service-card img {
+        width: 40px;
+        height: 36px;
+        padding: 3px;
+        background: var(--light);
+        border-radius: 4px;
+        object-fit: contain;
+      }
+      .check {
+        margin-left: auto;
+        color: var(--accent);
+        font-size: 20px;
+      }
+      .toggle {
+        display: flex;
+        align-items: center;
+        gap: 10px;
+        margin: 18px 0;
+      }
+      .toggle input {
+        width: 20px;
+        height: 20px;
+        accent-color: var(--accent);
+      }
+      .list-grid {
+        display: grid;
+        grid-template-columns: repeat(auto-fill, minmax(150px, 1fr));
+        gap: 18px;
+      }
+      .remove {
+        display: block;
+        margin-top: 7px;
+        width: 100%;
+        padding: 6px;
+        background: none;
+        border: 0;
+        color: var(--muted);
+        text-decoration: underline;
+      }
+      .login {
+        position: relative;
+        isolation: isolate;
+        min-height: 100vh;
+        display: flex;
+        justify-content: center;
+        align-items: center;
+        padding: 48px 4vw;
+        background: linear-gradient(140deg, #1d1230, #07060b);
+      }
+      .login-inner {
+        position: relative;
+        z-index: 1;
+        width: min(880px, 100%);
+        margin: auto;
+        text-align: center;
+      }
+      #loginCanvas {
+        position: fixed;
+        inset: 0;
+        z-index: 0;
+        width: 100%;
+        height: 100%;
+        pointer-events: none;
+      }
+      .login-panels {
+        display: flex;
+        gap: 8px;
+        height: 470px;
+        margin-top: 30px;
+        text-align: left;
+      }
+      .login-panel {
+        position: relative;
+        isolation: isolate;
+        flex: 1;
+        min-width: 0;
+        overflow: hidden;
+        border: 1px solid #2a2436;
+        border-radius: 12px;
+        background: linear-gradient(160deg, #1d1828, #0b0a10);
+        transition: flex 0.55s cubic-bezier(0.16, 1, 0.3, 1), background 0.4s;
+      }
+      .login-panel::before {
+        position: absolute;
+        z-index: -1;
+        content: "";
+        inset: 0;
+        background: radial-gradient(220px circle at var(--x, 50%) var(--y, 50%), rgba(192, 132, 252, 0.18), transparent 70%);
+        opacity: 0;
+        transition: opacity 0.3s;
+        pointer-events: none;
+      }
+      .login-panel:hover::before { opacity: 1; }
+      .login-panel:focus-within::before { opacity: 1; }
+      .login-panel.is-open {
+        flex: 3;
+        background: linear-gradient(160deg, #2b1f3d, #110d18);
+      }
+      .panel-heading {
+        position: absolute;
+        inset: auto 0 0;
+        z-index: 2;
+        display: flex;
+        align-items: center;
+        gap: 12px;
+        width: 100%;
+        padding: 18px;
+        border: 0;
+        background: linear-gradient(transparent, #07060b99);
+        color: #ffffff;
+        text-align: left;
+        font-size: 17px;
+        font-weight: 700;
+      }
+      .panel-heading svg {
+        width: 22px;
+        height: 22px;
+        flex: 0 0 auto;
+        color: var(--accent);
+      }
+      .login-panel.is-open .panel-heading {
+        inset: 0 0 auto;
+        background: none;
+      }
+      .panel-content {
+        height: 100%;
+        padding: 66px 22px 22px;
+        overflow-y: hidden;
+        opacity: 0;
+      }
+      .login-panel.is-open .panel-content {
+        opacity: 1;
+        animation: panel-reveal 0.25s ease both;
+      }
+      @keyframes panel-reveal {
+        from { opacity: 0; }
+        to { opacity: 1; }
+      }
+      .login-panel .button {
+        min-width: 0;
+        width: 100%;
+      }
+      #configMessage {
+        min-height: 1.5em;
+        margin: 16px 0 0;
+        color: var(--muted);
+      }
+      .login-tabs,
+      .login-form {
+        display: grid;
+        gap: 10px;
+      }
+      .login-tabs {
+        grid-template-columns: 1fr 1fr;
+        gap: 0;
+        margin: 18px 0;
+      }
+      .login .login-tabs .button {
+        width: 100%;
+        min-width: 0;
+        margin-top: 0;
+        border-radius: 7px;
+      }
+      .login-tabs .button[aria-selected="true"] {
+        background: #2b1f3d;
+        border-color: var(--accent);
+        color: #fff;
+      }
+      .login-tabs .button[aria-selected="false"] {
+        color: var(--muted);
+      }
+      .login-form {
+        text-align: left;
+      }
+      .login-form label {
+        display: grid;
+        gap: 6px;
+      }
+      .login-form input {
+        width: 100%;
+        min-width: 0;
+        padding: 11px 12px;
+        border: 1px solid var(--line);
+        border-radius: 7px;
+        background: #100e17;
+        color: #fff;
+      }
+      .login-form input:focus {
+        border-color: var(--accent);
+        outline: 2px solid var(--accent);
+        outline-offset: 1px;
+      }
+      .login-divider {
+        display: flex;
+        align-items: center;
+        gap: 12px;
+        margin: 18px 0;
+        color: var(--muted);
+      }
+      .login-divider::before,
+      .login-divider::after {
+        content: "";
+        flex: 1;
+        border-top: 1px solid var(--line);
+      }
+      .link-button {
+        border: 0;
+        background: none;
+        color: var(--accent);
+        text-decoration: underline;
+        cursor: pointer;
+      }
+      .upgrade-card {
+        max-width: 480px;
+        margin: 24px auto;
+      }
+      .login h1 {
+        font-size: 58px;
+        background: linear-gradient(to right, #c084fc, #e879f9);
+        color: transparent;
+        background-clip: text;
+        -webkit-background-clip: text;
+        letter-spacing: -3px;
+        margin: 0 0 18px;
+      }
+      .login h2 {
+        font-size: 28px;
+      }
+      .login .button {
+        margin-top: 10px;
+      }
+      .login-tabs .button {
+        margin-top: 0;
+      }
+      footer {
+        text-align: center;
+        padding: 22px;
+        color: var(--muted);
+        font-size: 12px;
+      }
+      footer a {
+        color: var(--accent);
+      }
+      @keyframes pulse {
+        to {
+          background-position: -220% 0;
+        }
+      }
+      @media (max-width: 759px) {
+        header {
+          padding: 10px 4vw;
+          justify-content: space-between;
+        }
+        .brand {
+          font-size: 23px;
+        }
+        nav {
+          position: fixed;
+          inset: auto 0 0;
+          z-index: 30;
+          background: #07060bf5;
+          border-top: 1px solid var(--line);
+          display: flex;
+          justify-content: space-around;
+          gap: 0;
+          padding: 7px 2px calc(7px + env(safe-area-inset-bottom));
+        }
+        nav button {
+          display: flex;
+          flex-direction: column;
+          align-items: center;
+          gap: 2px;
+          padding: 4px 8px;
+          font-size: 10px;
+        }
+        nav button svg {
+          display: block;
+          width: 21px;
+          height: 21px;
+        }
+        nav button span {
+          font-size: 0;
+        }
+        nav button span:after {
+          content: attr(data-short);
+          font-size: 10px;
+        }
+        nav button.active:after {
+          inset: 0 auto auto 50%;
+          transform: translateX(-50%);
+          width: 22px;
+        }
+        .search-wrap input:focus,
+        .search-wrap input:not(:placeholder-shown) {
+          width: min(58vw, 230px);
+        }
+        .view:not(#home) {
+          padding-top: 82px;
+        }
+        main {
+          padding-bottom: 90px;
+        }
+        .hero {
+          min-height: 56vh;
+        }
+        .hero-copy {
+          padding: 80px 4vw 24px;
+        }
+        .hero h1 {
+          font-size: 30px;
+          letter-spacing: -0.8px;
+        }
+        .movie {
+          flex-basis: 138px;
+        }
+        .grid {
+          grid-template-columns: repeat(2, minmax(0, 1fr));
+          gap: 20px 12px;
+        }
+        .grid .movie {
+          flex-basis: auto;
+        }
+        .detail-top {
+          align-items: flex-start;
+          gap: 14px;
+        }
+        .detail-poster {
+          width: 102px;
+        }
+        .detail-copy h1 {
+          font-size: 25px;
+        }
+        .detail-hero {
+          min-height: 260px;
+          padding-top: 95px;
+        }
+        .skeleton-banner {
+          height: 56vh;
+          min-height: 340px;
+        }
+        .skeleton-card {
+          flex-basis: 138px;
+        }
+        .profile-head {
+          align-items: flex-start;
+        }
+        .avatar.large {
+          width: 72px;
+          height: 72px;
+        }
+        .section {
+          margin: 24px 0;
+        }
+      }
+      @media (prefers-reduced-motion: reduce) {
+        *,
+        *::before,
+        *::after {
+          scroll-behavior: auto !important;
+          animation-duration: 0.01ms !important;
+          animation-iteration-count: 1 !important;
+          transition-duration: 0.01ms !important;
+        }
+      }
+      @media (max-width: 700px) {
+        .login {
+          align-items: flex-start;
+          padding-top: 36px;
+          padding-bottom: 36px;
+        }
+        .login-panels {
+          flex-direction: column;
+          height: auto;
+        }
+        .login-panel {
+          flex: none;
+          min-height: 64px;
+        }
+        .login-panel.is-open {
+          min-height: 230px;
+        }
+        .panel-heading,
+        .login-panel.is-open .panel-heading {
+          position: relative;
+          inset: auto;
+          min-height: 62px;
+          background: none;
+        }
+        .panel-content {
+          height: auto;
+          padding-top: 0;
+        }
+        .login h1 {
+          font-size: 48px;
+        }
+      }
+    
+
+      /* Streamly app shell */
+      body { font-family: Poppins, system-ui, sans-serif; overflow-x: hidden; }
+      .app { --accent: #8b6cf6; --line: #ffffff14; --muted: #a9a6c3; min-height: 100vh; background: radial-gradient(1200px 700px at 0 0, #221d45 0%, transparent 60%), radial-gradient(900px 600px at 100% 100%, #1a1636 0%, transparent 60%), #0e0d1a; background-attachment: fixed; }
+      #siteHeader { position: fixed; z-index: 20; inset: 0 0 auto 0; height: 68px; display: flex; align-items: center; gap: 24px; padding: 0 28px 0 0; background: #0e0d1af2; }
+      .brand { flex: none; width: 84px; text-align: center; color: #fff; text-decoration: none; font-size: 15px; font-weight: 800; letter-spacing: -.3px; }
+      #nav { position: fixed; z-index: 25; inset: 68px auto 0 0; width: 84px; display: flex; flex-direction: column; gap: 4px; padding: 10px 8px; background: transparent; }
+      #nav button { display: flex; flex-direction: column; align-items: center; gap: 5px; padding: 11px 2px; border: 0; border-radius: 12px; background: transparent; color: var(--muted); font-size: 10.5px; cursor: pointer; transition: background .15s, color .15s; }
+      #nav button:hover { color: #fff; background: #ffffff0d; }
+      #nav button svg { display: block; width: 22px; height: 22px; }
+      #nav button.active { color: #fff; background: #8b6cf633; }
+      #nav button.active svg { color: #b9a6ff; }
+      #nav button.active:after { display: none; }
+      .header-right { flex: 1; display: flex; align-items: center; gap: 16px; min-width: 0; }
+      .search-wrap { flex: 1; max-width: 560px; margin: 0 auto; }
+      .search-wrap input, .search-wrap input:focus, .search-wrap input:not(:placeholder-shown) { width: 100%; height: 44px; padding: 0 72px 0 20px; border: 1px solid var(--line); border-radius: 999px; background: #ffffff0f; color: #fff; }
+      .search-wrap input:focus { border-color: var(--accent); background: #ffffff14; }
+      .btn { flex: none; display: flex; align-items: center; gap: 8px; border: 1px solid var(--line); border-radius: 999px; padding: 8px 14px; background: #ffffff0d; color: #fff; text-decoration: none; font-size: 14px; }
+      .btn:hover { background: #ffffff1a; }
+      .header-avatar { display: none; width: 26px; height: 26px; border-radius: 50%; background: var(--accent); color: #fff; font-size: 12px; font-weight: 700; place-items: center; }
+      .header-avatar.visible { display: grid; }
+      main { min-width: 0; padding: 84px 28px 112px 108px; }
+      .view { display: none; min-width: 0; }
+      .view.active { display: block; }
+      .view:not(#home) { padding-top: 12px; }
+      .button { border-radius: 10px; }
+      .button.primary, .chip.active { background: var(--accent); border-color: var(--accent); color: #fff; }
+      .chip { border-radius: 999px; background: #ffffff0d; border-color: var(--line); }
+      .section { margin: 8px 0 30px; }
+      .section-head { margin-bottom: 12px; }
+      .section-head h2 { font-size: 19px; font-weight: 600; letter-spacing: -.2px; }
+      .text-link { color: var(--muted); font-size: 13px; font-weight: 600; text-transform: uppercase; letter-spacing: .06em; cursor: pointer; }
+      .text-link:hover { color: #fff; }
+      .text-link::after { content: " ›"; }
+      .shelf { gap: 18px; padding: 4px 2px 14px; scroll-snap-type: x mandatory; scrollbar-width: thin; }
+      .movie { flex-basis: 158px; scroll-snap-align: start; cursor: pointer; }
+      .poster-wrap { border-radius: 12px; background: #1d1a33; }
+      .movie:hover .poster-wrap, .movie:focus-visible .poster-wrap { transform: none; outline-color: var(--accent); outline-offset: 0; outline-width: 3px; }
+      .movie-info strong { display: block; overflow: hidden; white-space: nowrap; text-overflow: ellipsis; font-weight: 500; }
+      .grid { grid-template-columns: repeat(auto-fill, minmax(140px, 1fr)); }
+      .library-tabs { display: flex; gap: 8px; margin: 22px 0; border-bottom: 1px solid var(--line); }
+      .library-tabs button { padding: 12px 16px; border: 0; border-bottom: 2px solid transparent; background: transparent; color: var(--muted); }
+      .library-tabs button[aria-selected="true"] { border-color: var(--accent); color: #fff; }
+      @media (max-width: 760px) {
+        #siteHeader { height: 60px; gap: 8px; padding: 0 12px; }
+        .brand { width: auto; font-size: 18px; }
+        .header-right { gap: 8px; }
+        .search-wrap input, .search-wrap input:focus, .search-wrap input:not(:placeholder-shown) { height: 40px; padding-left: 14px; }
+        .header-right .btn { padding: 8px 10px; font-size: 12px; }
+        #nav { inset: auto 0 0; width: auto; min-height: 62px; flex-direction: row; justify-content: space-around; gap: 0; padding: 6px 4px calc(6px + env(safe-area-inset-bottom)); background: #0e0d1af2; border-top: 1px solid var(--line); }
+        #nav button { min-width: 0; flex: 1; padding: 6px 0; gap: 3px; font-size: 9.5px; }
+        #nav button svg { width: 20px; height: 20px; }
+        main { padding: 72px 14px 100px; }
+        .movie { flex-basis: 118px; }
+        .grid { grid-template-columns: repeat(auto-fill, minmax(110px, 1fr)); }
+        .detail-hero { margin: 0 0 22px; padding: 76px 14px 20px; }
+        footer { margin: 0; }
+      }
+      @media (max-width: 360px) { .brand { font-size: 16px; } #ctaLabel { display: none; } }
+      @media (prefers-reduced-motion: reduce) { .app *, .app *:before, .app *:after { scroll-behavior: auto; animation: none; transition: none; } }
+
+      /* Cadastro */
+.login{display:block;padding:0;background:#07060b}
+.signup[hidden],.login-form-wrap[hidden]{display:none!important}
+.signup{position:relative;z-index:1;display:flex;gap:16px;min-height:100vh;min-height:100dvh;padding:16px;overflow:clip;text-align:left;color:#fff}
+.signup-art{position:relative;order:0;flex:0 0 50%;display:flex;align-items:center;justify-content:center;text-align:center;min-width:0;padding:56px 48px;border-radius:24px;overflow:hidden;box-shadow:0 0 0 100vmax #000;background:linear-gradient(to bottom,rgba(192,132,252,.58) 0%,rgba(147,51,234,.52) 35%,rgba(7,6,11,.96) 100%)}
+.signup-art::after{content:"";position:absolute;inset:0;opacity:.18;mix-blend-mode:overlay;pointer-events:none;background:url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='160' height='160'%3E%3Cfilter id='n'%3E%3CfeTurbulence baseFrequency='.85' numOctaves='2'/%3E%3C/filter%3E%3Crect width='100%25' height='100%25' filter='url(%23n)'/%3E%3C/svg%3E")}
+.signup-hero{position:relative;z-index:1;width:100%;max-width:360px;margin:0 auto}
+.signup-hero .signup-steps{max-width:280px;margin:0 auto}
+.login .signup-hero h2{font-size:30px}
+.logo-mark{width:1.15em;height:1.15em;margin-right:.3em;vertical-align:-.2em}
+.signup-brand{margin:0 0 30px;font-size:30px;font-weight:800;letter-spacing:-1.5px;background:linear-gradient(to right,#c084fc,#e879f9);-webkit-background-clip:text;background-clip:text;color:transparent}
+.login .signup-hero h2{margin:0 0 10px;font-size:36px;line-height:1.1;letter-spacing:-1px}
+.signup-lead{margin:0 0 28px;color:#ddd3ea;font-size:14px;line-height:1.6;white-space:nowrap}
+.signup-steps{display:grid;gap:10px;margin:0;padding:0;list-style:none}
+.signup-steps li{display:flex;align-items:center;gap:14px;padding:14px 16px;border-radius:14px;background:rgba(10,8,16,.6);backdrop-filter:blur(6px);color:#cfc6dc;font-size:14px;font-weight:500}
+.signup-steps li>span{display:grid;place-items:center;flex:none;width:28px;height:28px;border-radius:50%;background:rgba(255,255,255,.1);font-size:13px;font-weight:700}
+.signup-steps [aria-current]{background:#fff;color:#0b0a10}
+.signup-steps [aria-current]>span{background:#0b0a10;color:#fff}
+.signup-main{position:relative;z-index:1;order:1;flex:1;min-width:0;display:flex;flex-direction:column;align-items:center;justify-content:center;padding:40px clamp(16px,5vw,88px);background:#000}
+.login-form-wrap{display:grid;gap:18px;width:100%;max-width:400px}
+.login-form-wrap h1{margin:0;text-align:center;font-size:32px}
+.login-form-wrap>.signup-sub{text-align:center}
+.login-form-wrap .signup-error{margin:0}
+.signup-form{display:grid;gap:18px;width:100%;max-width:400px;text-align:center}
+.signup-form .signup-field{text-align:left}
+.signup-form[hidden]{display:none!important}
+.signup-switch#anonymousSignIn{display:block;margin:0 auto;padding:0;border:0;background:none;color:#e9d5ff;font:inherit;text-decoration:underline;text-underline-offset:3px;cursor:pointer}
+.login-form-wrap>#anonymousSignIn{justify-self:center}
+.login-form-wrap .signup-form{max-width:none}
+.login-form-wrap>:focus-visible{outline:2px solid #c084fc;outline-offset:3px}
+.login .signup-form h1{margin:0;font-size:32px;letter-spacing:-.5px;background:none;color:#fff}
+.signup-sub{margin:-10px 0 6px;color:#9d94ad;font-size:14px}
+.signup-provider{display:flex;align-items:center;justify-content:center;gap:10px;height:48px;border:1px solid rgba(255,255,255,.12);border-radius:12px;background:transparent;color:#fff;font:inherit;font-weight:500;cursor:pointer;transition:background .2s}
+.signup-provider:hover{background:rgba(255,255,255,.05)}
+.signup-divider{display:flex;align-items:center;gap:14px;color:#7c7489;font-size:12px;letter-spacing:.15em;text-transform:uppercase}
+.signup-divider::before,.signup-divider::after{content:"";flex:1;height:1px;background:rgba(255,255,255,.1)}
+.signup-row{display:grid;grid-template-columns:1fr 1fr;gap:14px}
+.signup-field{display:grid;gap:7px;min-width:0;font-size:14px;font-weight:500}
+.signup-field input{width:100%;height:46px;padding:0 14px;border:1px solid transparent;border-radius:12px;background:#1a1a1a;color:#fff;font:inherit;font-weight:400;transition:border-color .2s,box-shadow .2s}
+.signup-field input::placeholder{color:#6b6478}
+.signup-field input:focus{border-color:#c084fc;box-shadow:0 0 0 3px rgba(192,132,252,.22)}
+.signup-field input[aria-invalid="true"]{border-color:#f87171}
+.field-hint{color:#8a8298;font-size:12px;font-weight:400}
+.field-error{color:#fca5a5;font-size:13px;font-weight:400}
+.field-error:empty,.signup-error:empty{display:none}
+.password-wrap{position:relative}
+.password-wrap input{padding-right:50px}
+.password-toggle{position:absolute;top:4px;right:4px;display:grid;place-items:center;width:38px;height:38px;border:0;border-radius:9px;background:none;color:#b4adc4;cursor:pointer}
+.password-toggle:hover{background:rgba(255,255,255,.06);color:#fff}
+.password-toggle svg{width:20px;height:20px}.password-toggle .eye-off{display:none}.password-toggle[aria-pressed="true"] .eye-off{display:inline}
+.signup-error{margin:0;padding:12px 14px;border-radius:12px;background:rgba(248,113,113,.1);color:#fecaca;font-size:14px}
+.signup-submit{height:52px;margin-top:4px;border:0;border-radius:12px;background:#fff;color:#0b0a10;font:inherit;font-size:15px;font-weight:700;cursor:pointer;transition:background .2s,transform .15s}
+.signup-submit:hover{background:#efe6fb}
+.signup-form .signup-switch{margin-top:0}
+.signup-submit:active{transform:scale(.98)}
+.signup-submit:disabled,.signup-provider:disabled{opacity:.6;cursor:not-allowed}
+.signup-form[aria-busy="true"] .signup-submit{cursor:progress}
+.signup-switch{margin:4px 0 0;color:#9d94ad;font-size:14px;text-align:center}
+.signup-switch button{padding:0;border:0;background:none;color:#e9d5ff;font:inherit;font-weight:600;text-decoration:underline;text-underline-offset:3px;cursor:pointer}
+#signupScreen :is(input,button,a):focus-visible{outline:2px solid #c084fc;outline-offset:3px}
+.sr-only{position:absolute;width:1px;height:1px;overflow:hidden;clip:rect(0 0 0 0);white-space:nowrap}
+@keyframes signupIn{from{opacity:0;transform:translateY(10px)}to{opacity:1;transform:none}}
+.signup-hero>*,.signup-steps li{animation:signupIn .5s ease-out both}
+.signup-hero>:nth-child(2){animation-delay:.15s}.signup-hero>:nth-child(3){animation-delay:.3s}.signup-steps li:nth-child(1){animation-delay:.45s}.signup-steps li:nth-child(2){animation-delay:.55s}.signup-steps li:nth-child(3){animation-delay:.65s}
+.signup-form{animation:signupIn .6s ease-out both}
+@media(max-width:900px){.signup{flex-direction:column;gap:10px;padding:10px}.signup-main{order:0;align-items:center;padding:20px 8px 12px}.signup-art{order:1;flex:none;padding:14px;border-radius:18px}.signup-hero{display:flex;align-items:center;gap:10px;max-width:none}.signup-brand{flex:none;margin:0;font-size:24px}.login .signup-hero h2,.signup-lead{display:none}.signup-steps{display:flex;flex:1;gap:6px;max-width:none!important}.signup-steps li{min-width:0;padding:8px 10px;gap:8px;font-size:13px}.signup-steps li[aria-current]{flex:1}.signup-steps li:not([aria-current]) .step-label{position:absolute;width:1px;height:1px;overflow:hidden;clip:rect(0 0 0 0)}.signup-form,.login-form-wrap{max-width:480px}}
+@media(max-width:420px){.signup{padding:8px}.signup-row{grid-template-columns:1fr 1fr;gap:8px}.signup-field input{min-width:0;padding-right:10px;padding-left:10px;font-size:13px}.password-wrap input{padding-right:44px}.signup-form{gap:14px}.signup-main{padding-right:2px;padding-left:2px}.login .signup-form h1{font-size:28px}.signup-art{padding:12px}.signup-steps li{padding:7px 8px;font-size:12px}}
+@media(prefers-reduced-motion:reduce){.signup *{animation:none!important;transition:none!important}}
+
+    </style>
+  </head>
+  <body>
+    <canvas id="loginCanvas" aria-hidden="true"></canvas>
+    <section id="login" class="login">
+      <div class="signup" id="signupScreen">
+        <aside class="signup-art" aria-label="Etapas do cadastro"><div class="signup-hero"><p class="signup-brand"><img class="logo-mark" src="/logo.svg" alt="">streamly</p><h2>Sua conta em 3 etapas</h2><p class="signup-lead">Escolha seu perfil e marque os streamings que você assina.</p><ol class="signup-steps"><li aria-current="step"><span>1</span><b class="step-label">Criar conta</b><b class="sr-only"> (etapa atual)</b></li><li><span>2</span><b class="step-label">Escolher perfil</b></li><li><span>3</span><b class="step-label">Personalizar experiência</b></li></ol></div></aside>
+        <main class="signup-main">
+          <div class="login-form-wrap" id="loginFormWrap">
+            <h1 id="loginTitle" tabindex="-1">Entrar</h1><p class="signup-sub">Suas listas e notas ficam salvas na sua conta.</p>
+            <button class="signup-provider" id="signIn" type="button"><svg width="20" height="20" viewBox="0 0 48 48" aria-hidden="true"><path fill="#FFC107" d="M43.6 20.5H42V20H24v8h11.3C33.7 32.7 29.2 36 24 36c-6.6 0-12-5.4-12-12s5.4-12 12-12c3.1 0 5.8 1.2 7.9 3.1l5.7-5.7C34 6.1 29.3 4 24 4 12.9 4 4 12.9 4 24s8.9 20 20 20 20-8.9 20-20c0-1.3-.1-2.4-.4-3.5z"/><path fill="#FF3D00" d="m6.3 14.7 6.6 4.8C14.7 15.1 19 12 24 12c3.1 0 5.8 1.2 7.9 3.1l5.7-5.7C34 6.1 29.3 4 24 4 16.3 4 9.7 8.3 6.3 14.7z"/><path fill="#4CAF50" d="M24 44c5.2 0 9.9-2 13.4-5.2l-6.2-5.2C29.2 35.1 26.7 36 24 36c-5.2 0-9.6-3.3-11.3-8l-6.5 5C9.5 39.6 16.2 44 24 44z"/><path fill="#1976D2" d="M43.6 20.5H42V20H24v8h11.3c-.8 2.2-2.2 4.2-4.1 5.6l6.2 5.2C37 39.2 44 34 44 24c0-1.3-.1-2.4-.4-3.5z"/></svg>Continuar com Google</button>
+            <div class="signup-divider" aria-hidden="true">ou</div>
+            <form id="emailForm" class="signup-form" aria-labelledby="loginTitle"><label class="signup-field">E-mail<input id="emailInput" name="email" type="email" autocomplete="email" placeholder="voce@email.com" required></label><div class="signup-field"><label for="passwordInput">Senha</label><div class="password-wrap"><input id="passwordInput" name="password" type="password" autocomplete="current-password" minlength="6" required><button class="password-toggle" id="loginPasswordToggle" type="button" aria-label="Mostrar senha" aria-pressed="false" aria-controls="passwordInput"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M2 12s3.6-7 10-7 10 7 10 7-3.6 7-10 7S2 12 2 12z"/><circle cx="12" cy="12" r="3"/><path class="eye-off" d="M4 4l16 16"/></svg></button></div></div><button class="signup-submit" id="emailSubmit" type="submit">Entrar</button></form>
+            <p class="signup-error" id="configMessage" role="alert" aria-live="polite"></p><button class="signup-switch" id="anonymousSignIn" type="button">Entrar sem conta</button><p class="signup-switch">Não tem conta? <button id="signupTab" type="button">Criar conta</button></p>
+          </div>          <form id="signupForm" class="signup-form" hidden novalidate aria-labelledby="signupTitle">
+            <h1 id="signupTitle" tabindex="-1">Criar sua conta</h1>
+            <p class="signup-sub">Suas listas e notas ficam salvas nela.</p>
+            <button class="signup-provider" id="signupGoogle" type="button">
+              <svg width="20" height="20" viewBox="0 0 48 48" aria-hidden="true"><path fill="#FFC107" d="M43.6 20.5H42V20H24v8h11.3C33.7 32.7 29.2 36 24 36c-6.6 0-12-5.4-12-12s5.4-12 12-12c3.1 0 5.8 1.2 7.9 3.1l5.7-5.7C34 6.1 29.3 4 24 4 12.9 4 4 12.9 4 24s8.9 20 20 20 20-8.9 20-20c0-1.3-.1-2.4-.4-3.5z"/><path fill="#FF3D00" d="m6.3 14.7 6.6 4.8C14.7 15.1 19 12 24 12c3.1 0 5.8 1.2 7.9 3.1l5.7-5.7C34 6.1 29.3 4 24 4 16.3 4 9.7 8.3 6.3 14.7z"/><path fill="#4CAF50" d="M24 44c5.2 0 9.9-2 13.4-5.2l-6.2-5.2C29.2 35.1 26.7 36 24 36c-5.2 0-9.6-3.3-11.3-8l-6.5 5C9.5 39.6 16.2 44 24 44z"/><path fill="#1976D2" d="M43.6 20.5H42V20H24v8h11.3c-.8 2.2-2.2 4.2-4.1 5.6l6.2 5.2C37 39.2 44 34 44 24c0-1.3-.1-2.4-.4-3.5z"/></svg>
+              Continuar com Google
+            </button>
+            <div class="signup-divider" aria-hidden="true">ou</div>
+            <div class="signup-row">
+              <label class="signup-field">Nome
+                <input id="signupFirst" name="given-name" type="text" autocomplete="given-name" placeholder="Ana" required aria-describedby="signupFirstError">
+                <span class="field-error" id="signupFirstError"></span>
+              </label>
+              <label class="signup-field">Sobrenome
+                <input id="signupLast" name="family-name" type="text" autocomplete="family-name" placeholder="Souza" required aria-describedby="signupLastError">
+                <span class="field-error" id="signupLastError"></span>
+              </label>
+            </div>
+            <label class="signup-field">E-mail
+              <input id="signupEmail" name="email" type="email" autocomplete="email" inputmode="email" placeholder="voce@email.com" required aria-describedby="signupEmailError">
+              <span class="field-error" id="signupEmailError"></span>
+            </label>
+            <div class="signup-field">
+              <label for="signupPassword">Senha</label>
+              <div class="password-wrap">
+                <input id="signupPassword" name="new-password" type="password" autocomplete="new-password" minlength="8" required aria-describedby="signupPasswordHint signupPasswordError">
+                <button class="password-toggle" id="signupPasswordToggle" type="button" aria-label="Mostrar senha" aria-pressed="false" aria-controls="signupPassword">
+                  <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M2 12s3.6-7 10-7 10 7 10 7-3.6 7-10 7S2 12 2 12z"/><circle cx="12" cy="12" r="3"/><path class="eye-off" d="M4 4l16 16"/></svg>
+                </button>
+              </div>
+              <span class="field-hint" id="signupPasswordHint">Pelo menos 8 caracteres.</span>
+              <span class="field-error" id="signupPasswordError"></span>
+            </div>
+            <p class="signup-error" id="signupError" role="alert"></p>
+            <button class="signup-submit" id="signupSubmit" type="submit">Criar conta</button>
+            <p class="signup-switch">Já tem uma conta? <button id="signupToLogin" type="button">Entrar</button></p>
+          </form>
+        </main>
+      </div>
+    </section>
+    <div class="app" id="app" hidden>
+      <header id="siteHeader">
+        <a class="brand" href="#home" aria-label="Streamly início"><img class="logo-mark" src="/logo.svg" alt="">streamly</a>
+        <nav id="nav" aria-label="Navegação principal"></nav>
+        <div class="header-right">
+          <form id="searchForm" class="search-wrap" role="search">
+            <input
+              id="search"
+              type="search"
+              placeholder="Buscar títulos"
+              aria-label="Buscar títulos"
+              autocomplete="off"
+            /><button class="search-submit" type="submit" aria-label="Buscar">
+              <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" aria-hidden="true">
+                <circle cx="10.8" cy="10.8" r="6.8" />
+                <path d="m16 16 5 5" />
+              </svg></button
+            ><button id="clearSearch" class="clear-search" type="button" aria-label="Limpar busca" hidden>
+              ×
+            </button>
+          </form>
+          <a href="#profile" class="btn" id="profileButton"><span id="ctaLabel">Meu perfil</span><span class="header-avatar" id="headerAvatar" aria-hidden="true"></span></a>
+        </div>
+      </header>
+      <main>
+        <section id="home" class="view active" aria-busy="false">
+          <div id="shelves"></div>
+        </section>
+        <section id="browse" class="view" aria-busy="false">
+          <h1 class="view-title" id="browseTitle"></h1>
+          <div id="filterNote" class="filter-note" hidden></div>
+          <div id="genreChips" class="chips"></div>
+          <div id="browseGrid" class="grid"></div>
+          <div id="browseMore" class="browse-more"></div>
+        </section>
+        <section id="searchView" class="view" aria-busy="false">
+          <h1 class="view-title" id="searchTitle"></h1>
+          <div id="searchGrid" class="grid"></div>
+        </section>
+        <section id="detail" class="view" aria-busy="false">
+          <button class="button" id="back">← Voltar</button>
+          <div id="detailBody" aria-live="polite"></div>
+        </section>
+        <section id="library" class="view">
+          <h1 class="view-title">Minha lista</h1>
+          <div class="library-tabs" role="tablist" aria-label="Minha lista">
+            <button role="tab" id="wantTab" aria-controls="wantPanel" aria-selected="true">Quero ver</button>
+            <button role="tab" id="watchedTab" aria-controls="watchedPanel" aria-selected="false" tabindex="-1">Já vi</button>
+          </div>
+          <div role="tabpanel" id="wantPanel" aria-labelledby="wantTab"><div id="wantList" class="list-grid"></div></div>
+          <div role="tabpanel" id="watchedPanel" aria-labelledby="watchedTab" hidden><div id="watchedList" class="list-grid"></div></div>
+        </section>
+        <section id="profile" class="view">
+          <div class="profile-head">
+            <div id="profileAvatar"></div>
+            <div>
+              <h1 id="profileName"></h1>
+              <div id="profileEmail" class="small"></div>
+              <p class="small"><span id="wantCount"></span> · <span id="watchedCount"></span></p>
+            </div>
+          </div>
+          <section class="section">
+            <h2 class="view-title">Meus streamings</h2>
+            <div id="accountProfile">
+          <div id="servicesGrid" class="services-grid"></div>
+            <label class="toggle"
+              ><input id="mineToggle" type="checkbox" /><span
+                >Mostrar só o que está nos meus streamings</span
+              ></label
+            >
+          </section>
+          <section class="card">
+            <h2>Importar watchlist do Letterboxd</h2>
+            <p class="small">Selecione o arquivo watchlist.csv exportado do Letterboxd.</p>
+            <input id="csvFile" type="file" accept=".csv,text/csv" /><button id="importCsv" class="button">
+              Importar CSV
+            </button>
+            <div id="importMessage" class="small" aria-live="polite"></div>
+          </section>
+          </div>
+          <div id="anonymousProfile" hidden></div>
+          <button id="logout" class="button">Sair</button>
+        </section>
+      </main>
+      <footer>Dados: Streaming Availability</footer>
+    </div>
+    <script type="module">
+      import { parseLetterboxdCsv, pickMatch, authError, favoriteGenre } from "/lib.js";
+      import { firebaseConfig } from "/firebase-config.js";
+      import { initializeApp } from "https://www.gstatic.com/firebasejs/10.12.2/firebase-app.js";
+      import {
+        getAuth,
+        GoogleAuthProvider,
+        signInWithPopup,
+        createUserWithEmailAndPassword,
+        signInWithEmailAndPassword,
+        signInAnonymously,
+        updateProfile,
+        onAuthStateChanged,
+        signOut,
+      } from "https://www.gstatic.com/firebasejs/10.12.2/firebase-auth.js";
+      import {
+        getFirestore,
+        doc,
+        getDoc,
+        setDoc,
+        collection,
+        addDoc,
+        serverTimestamp,
+      } from "https://www.gstatic.com/firebasejs/10.12.2/firebase-firestore.js";
+      const $ = (id) => document.getElementById(id);
+      const esc = (value) =>
+        String(value ?? "").replace(
+          /[&<>"']/g,
+          (c) => ({ "&": "&amp;", "<": "&lt;", ">": "&gt;", '"': "&quot;", "'": "&#39;" })[c],
+        );
+      const safeUrl = (value) => {
+        try {
+          const url = new URL(value);
+          return ["http:", "https:"].includes(url.protocol) ? url.href : null;
+        } catch {
+          return null;
+        }
+      };
+      const configured = Object.values(firebaseConfig).every(
+        (value) => value && !String(value).startsWith("COLE_AQUI"),
+      );
+      if (!configured) {
+        $("configMessage").textContent =
+          "Configure public/firebase-config.js com os dados do app Web do Firebase para habilitar o login.";
+        $("signIn").disabled = true;
+        $("emailSubmit").disabled = true;
+        $("signupSubmit").disabled = true;
+        $("signupGoogle").disabled = true;
+        $("anonymousSignIn").disabled = true;
+      }
+      let auth, db, user, createAccountAfterSignOut = false;
+      let profile = { services: [], queroVer: {}, jaVi: {}, importacoes: [] };
+      let services = [],
+        genres = [],
+        genre = "",
+        browseMode = "movie",
+        mineFilter = false,
+        cards = [],
+        current = null,
+        activeView = "home",
+        activeLibraryTab = 0,
+        previousView = "home",
+        searchQuery = "",
+        loadSeq = 0;
+      const shelfCache = new Map();
+      const loginCanvas = $("loginCanvas");
+      const gl = loginCanvas.getContext("webgl", { alpha: false, antialias: false });
+      const reducedMotion = window.matchMedia("(prefers-reduced-motion: reduce)");
+      let shaderProgram = null;
+      let animationFrame = 0;
+      let shaderStart = 0;
+      let mouseX = 0.5;
+      let mouseY = 0.5;
+      if (gl) {
+        const vertexSource = "attribute vec2 position; void main(){ gl_Position=vec4(position,0.0,1.0); }";
+        const fragmentSource = [
+          "precision mediump float;",
+          "uniform vec2 resolution; uniform vec2 mouse; uniform float t;",
+          "float onda(vec2 p){ return sin(p.x*1.7+t*.45)*cos(p.y*1.3-t*.35); }",
+          "void main(){",
+          "vec2 uv=gl_FragCoord.xy/resolution; vec2 q=uv*3.0;",
+          "float f=onda(q)+.5*onda(q*2.1+t*.25)+.25*onda(q*4.3-t*.18);",
+          "f+=.45*exp(-distance(uv,mouse)*4.5);",
+          "vec3 color=mix(vec3(.027,.024,.043),vec3(.40,.16,.62),smoothstep(-.7,1.3,f));",
+          "gl_FragColor=vec4(color*.75,1.0);",
+          "}",
+        ].join("\n");
+        const compileShader = (type, source) => {
+          const shader = gl.createShader(type);
+          gl.shaderSource(shader, source);
+          gl.compileShader(shader);
+          if (!gl.getShaderParameter(shader, gl.COMPILE_STATUS)) return null;
+          return shader;
+        };
+        const vertexShader = compileShader(gl.VERTEX_SHADER, vertexSource);
+        const fragmentShader = compileShader(gl.FRAGMENT_SHADER, fragmentSource);
+        if (vertexShader && fragmentShader) {
+          shaderProgram = gl.createProgram();
+          gl.attachShader(shaderProgram, vertexShader);
+          gl.attachShader(shaderProgram, fragmentShader);
+          gl.linkProgram(shaderProgram);
+          if (!gl.getProgramParameter(shaderProgram, gl.LINK_STATUS)) shaderProgram = null;
+        }
+      }
+      if (!shaderProgram) {
+        loginCanvas.style.display = "none";
+      } else {
+        const buffer = gl.createBuffer();
+        gl.bindBuffer(gl.ARRAY_BUFFER, buffer);
+        gl.bufferData(gl.ARRAY_BUFFER, new Float32Array([-1, -1, 1, -1, -1, 1, 1, 1]), gl.STATIC_DRAW);
+        const positionLocation = gl.getAttribLocation(shaderProgram, "position");
+        const resolutionLocation = gl.getUniformLocation(shaderProgram, "resolution");
+        const mouseLocation = gl.getUniformLocation(shaderProgram, "mouse");
+        const timeLocation = gl.getUniformLocation(shaderProgram, "t");
+        function resizeLoginCanvas() {
+          const ratio = Math.min(window.devicePixelRatio || 1, 2);
+          loginCanvas.width = Math.round(window.innerWidth * ratio);
+          loginCanvas.height = Math.round(window.innerHeight * ratio);
+          gl.viewport(0, 0, loginCanvas.width, loginCanvas.height);
+        }
+        function drawLoginFrame(now) {
+          animationFrame = 0;
+          if ($("login").hidden || document.hidden) return;
+          gl.useProgram(shaderProgram);
+          gl.bindBuffer(gl.ARRAY_BUFFER, buffer);
+          gl.enableVertexAttribArray(positionLocation);
+          gl.vertexAttribPointer(positionLocation, 2, gl.FLOAT, false, 0, 0);
+          gl.uniform2f(resolutionLocation, loginCanvas.width, loginCanvas.height);
+          gl.uniform2f(mouseLocation, mouseX, 1 - mouseY);
+          gl.uniform1f(timeLocation, (now - shaderStart) / 1000);
+          gl.drawArrays(gl.TRIANGLE_STRIP, 0, 4);
+          if (!reducedMotion.matches) animationFrame = requestAnimationFrame(drawLoginFrame);
+        }
+        function startLoginShader() {
+          if (animationFrame || $("login").hidden || document.hidden) return;
+          shaderStart = performance.now();
+          animationFrame = requestAnimationFrame(drawLoginFrame);
+        }
+        function stopLoginShader() {
+          if (animationFrame) cancelAnimationFrame(animationFrame);
+          animationFrame = 0;
+        }
+        window.addEventListener("resize", () => {
+          resizeLoginCanvas();
+          if (reducedMotion.matches) drawLoginFrame(performance.now());
+        });
+        window.addEventListener("mousemove", (event) => {
+          mouseX = event.clientX / window.innerWidth;
+          mouseY = event.clientY / window.innerHeight;
+        }, { passive: true });
+        document.addEventListener("visibilitychange", () => {
+          if (document.hidden) stopLoginShader();
+          else startLoginShader();
+        });
+        reducedMotion.addEventListener("change", () => {
+          stopLoginShader();
+          if (!reducedMotion.matches) startLoginShader();
+          else if (!$('login').hidden && !document.hidden) drawLoginFrame(performance.now());
+        });
+        resizeLoginCanvas();
+        startLoginShader();
+        window.loginShaderVisibility = (visible) => {
+          loginCanvas.style.visibility = visible ? "visible" : "hidden";
+          if (visible) startLoginShader();
+          else stopLoginShader();
+        };
+      }
+      const api = async (url) => {
+        const response = await fetch(url);
+        const data = await response.json().catch(() => ({}));
+        if (!response.ok) throw Error(data.error || "Não foi possível consultar o catálogo.");
+        return data;
+      };
+      const userRef = () => doc(db, "users", user.uid);
+      async function saveProfile() {
+        if (user?.isAnonymous) return;
+        await setDoc(userRef(), profile);
+      }
+      const navItems = [
+        {
+          id: "home",
+          label: "Início",
+          short: "Início",
+          icon: "M3 10.5 12 3l9 7.5M5.5 9v11h13V9M9 20v-7h6v7",
+        },
+        { id: "movie", label: "Filmes", short: "Filmes", icon: "M4 4h16v16H4zM8 4v4m8-4v4M8 16v4m8-4v4" },
+        { id: "series", label: "Séries", short: "Séries", icon: "M3 5h18v14H3zM8 9h8m-8 4h8" },
+        {
+          id: "anime",
+          label: "Animes",
+          short: "Animações",
+          icon: "M12 3 4 7v10l8 4 8-4V7zm-4 8h.01M16 11h.01M9 15q3 2 6 0",
+        },
+        { id: "library", label: "Minha lista", short: "Lista", icon: "M5 4h14v17l-7-4-7 4z" },
+        { id: "profile", label: "Perfil", short: "Perfil", icon: "M12 12a4 4 0 1 0 0-8 4 4 0 0 0 0 8M4 21a8 8 0 0 1 16 0" },
+      ];
+      function renderNav() {
+        $("nav").innerHTML = navItems
+          .map(
+            (item) =>
+              `<button data-nav="${item.id}" aria-label="${esc(item.label)}"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="${item.icon}"/></svg><span data-short="${esc(item.short)}">${esc(item.label)}</span></button>`,
+          )
+          .join("");
+        $("nav")
+          .querySelectorAll("[data-nav]")
+          .forEach((button) => (button.onclick = () => openNav(button.dataset.nav)));
+      }
+      function setActiveNav(view) {
+        const id = view === "browse" ? browseMode : view;
+        document
+          .querySelectorAll("[data-nav]")
+          .forEach((button) => button.classList.toggle("active", button.dataset.nav === id));
+      }
+      function go(id) {
+        activeView = id;
+        document.querySelectorAll(".view").forEach((view) => view.classList.toggle("active", view.id === id));
+        setActiveNav(id);
+        window.scrollTo({ top: 0, behavior: "instant" });
+        if (id === "library") renderLibrary();
+        if (id === "profile") renderProfile();
+      }
+      function openNav(id) {
+        if (id === "profile" && user.isAnonymous) { showAccountPrompt(); return; }
+        if (id === "movie" || id === "series" || id === "anime") {
+          browseMode = id;
+          genre = "";
+          go("browse");
+          renderBrowse();
+        } else {
+          go(id);
+          if (id === "home") renderHome();
+        }
+      }
+      $("profileButton").onclick = () => {
+        previousView = activeView;
+        go("profile");
+      };
+      $("logout").onclick = () => {
+        createAccountAfterSignOut = false;
+        signOut(auth);
+      };
+      function showAccountPrompt() {
+        createAccountAfterSignOut = true;
+        signOut(auth);
+      }
+      function accountPromptMarkup() {
+        return `<div class="card upgrade-card"><p>Crie uma conta ou entre para salvar títulos, dar notas e marcar seus streamings.</p><button class="button primary" data-create-account>Criar conta</button></div>`;
+      }
+      function bindAccountPrompt(root) {
+        root.querySelectorAll("[data-create-account]").forEach((button) => (button.onclick = showAccountPrompt));
+      }
+      // Cadastro: promessa em andamento; onAuthStateChanged espera por ela e abre o perfil.
+      let signupTask = null;
+      function setLoginMode(mode, focus = false) {
+        const signup = mode === "signup";
+        if (!signup) signupTask = null;
+        $("loginFormWrap").hidden = signup;
+        $("signupForm").hidden = !signup;
+        $("signupError").textContent = "";
+        if (focus) (signup ? $("signupTitle") : $("loginTitle")).focus();
+      }
+      $("signupTab").onclick = () => setLoginMode("signup", true);
+      $("loginPasswordToggle").onclick = () => {
+        const input = $("passwordInput");
+        const visible = input.type === "password";
+        input.type = visible ? "text" : "password";
+        $("loginPasswordToggle").setAttribute("aria-pressed", String(visible));
+        $("loginPasswordToggle").setAttribute("aria-label", visible ? "Ocultar senha" : "Mostrar senha");
+      };
+      $("signupToLogin").onclick = () => {
+        setLoginMode("login");
+        $("emailInput").focus();
+      };
+      const signupFields = {
+        signupFirst: (input) => (input.value.trim() ? "" : "Informe seu nome."),
+        signupLast: (input) => (input.value.trim() ? "" : "Informe seu sobrenome."),
+        signupEmail: (input) =>
+          !input.value.trim() ? "Informe seu e-mail." : input.validity.typeMismatch ? "Digite um e-mail válido, como voce@email.com." : "",
+        signupPassword: (input) =>
+          !input.value ? "Crie uma senha." : input.value.length < 8 ? "A senha precisa ter pelo menos 8 caracteres." : "",
+      };
+      function checkSignupField(id) {
+        const message = signupFields[id]($(id));
+        $(id).setAttribute("aria-invalid", String(Boolean(message)));
+        $(id + "Error").textContent = message;
+        return !message;
+      }
+      Object.keys(signupFields).forEach((id) => {
+        $(id).addEventListener("blur", () => $(id).value && checkSignupField(id));
+        $(id).addEventListener("input", () => $(id).getAttribute("aria-invalid") === "true" && checkSignupField(id));
+      });
+      $("signupPasswordToggle").onclick = () => {
+        const show = $("signupPassword").type === "password";
+        $("signupPassword").type = show ? "text" : "password";
+        $("signupPasswordToggle").setAttribute("aria-pressed", String(show));
+        $("signupPasswordToggle").setAttribute("aria-label", show ? "Ocultar senha" : "Mostrar senha");
+      };
+      async function runSignup(task) {
+        $("signupError").textContent = "";
+        $("signupForm").setAttribute("aria-busy", "true");
+        $("signupSubmit").disabled = $("signupGoogle").disabled = true;
+        $("signupSubmit").textContent = "Criando conta…";
+        signupTask = task;
+        try {
+          await task;
+        } catch (error) {
+          signupTask = null;
+          $("signupError").textContent = authError(error.code) || "";
+        } finally {
+          $("signupForm").removeAttribute("aria-busy");
+          $("signupSubmit").disabled = $("signupGoogle").disabled = !configured;
+          $("signupSubmit").textContent = "Criar conta";
+        }
+      }
+      $("signupGoogle").onclick = () => runSignup(signInWithPopup(auth, new GoogleAuthProvider()));
+      $("signupForm").onsubmit = (event) => {
+        event.preventDefault();
+        const invalid = Object.keys(signupFields).filter((id) => !checkSignupField(id));
+        if (invalid.length) return $(invalid[0]).focus();
+        const displayName = `${$("signupFirst").value.trim()} ${$("signupLast").value.trim()}`;
+        runSignup(
+          createUserWithEmailAndPassword(auth, $("signupEmail").value.trim(), $("signupPassword").value).then((credential) =>
+            updateProfile(credential.user, { displayName }),
+          ),
+        ).then(() => {
+          if (user) $("signupPassword").value = "";
+        });
+      };
+      $("emailForm").onsubmit = async (event) => {
+        event.preventDefault();
+        const button = $("emailSubmit");
+        button.disabled = true;
+        $("configMessage").textContent = "";
+        try {
+          await signInWithEmailAndPassword(auth, $("emailInput").value, $("passwordInput").value);
+        } catch (error) {
+          $("configMessage").textContent = authError(error.code) || "";
+        } finally {
+          button.disabled = false;
+        }
+      };
+      $("anonymousSignIn").onclick = async () => {
+        $("anonymousSignIn").disabled = true;
+        $("configMessage").textContent = "";
+        try {
+          await signInAnonymously(auth);
+        } catch (error) {
+          $("configMessage").textContent = authError(error.code) || "";
+        } finally {
+          $("anonymousSignIn").disabled = false;
+        }
+      };
+      $("back").onclick = () => go(previousView);
+      window.addEventListener(
+        "scroll",
+        () => $("siteHeader").classList.toggle("scrolled", window.scrollY > 10),
+        { passive: true },
+      );
+      function serviceLogo(url, name, className = "provider-logo") {
+        const safe = safeUrl(url);
+        return safe ? `<img class="${className}" src="${esc(safe)}" alt="${esc(name)}" loading="lazy">` : "";
+      }
+      function logoFor(item) {
+        return item?.imageSet?.lightThemeImage || item?.logo || item?.imageSet?.logo || null;
+      }
+      function availabilityBadge(where) {
+        const streams = where?.stream || [];
+        const prioritized = [...streams].sort(
+          (a, b) =>
+            Number(profile.services.includes(String(b.serviceId))) -
+            Number(profile.services.includes(String(a.serviceId))),
+        );
+        const first = prioritized[0];
+        if (first)
+          return serviceLogo(first.imageSet?.lightThemeImage || first.logo, first.name, "service-badge");
+        if (where?.rent?.length || where?.buy?.length) return '<span class="rent-badge">Aluguel</span>';
+        return "";
+      }
+      function posterMarkup(card) {
+        const poster = safeUrl(card.poster);
+        return poster
+          ? `<img class="poster" src="${esc(poster)}" alt="" loading="lazy">`
+          : `<div class="poster poster-fallback">${esc(card.title)}</div>`;
+      }
+      function cardMarkup(card) {
+        return `<button class="movie" data-id="${esc(card.id)}" aria-label="${esc(card.title)}"> <div class="poster-wrap">${posterMarkup(card)}${availabilityBadge(card.where)}</div><div class="movie-info"><strong>${esc(card.title)}</strong><div class="small">${card.year ? esc(card.year) : ""}${card.year && card.rating != null ? " · " : ""}${card.rating != null ? `★ ${esc(card.rating)}` : ""}</div></div></button>`;
+      }
+      function bindTitles(root) {
+        root.querySelectorAll("[data-id]").forEach(
+          (button) =>
+            (button.onclick = () => {
+              previousView = activeView;
+              showDetail(button.dataset.id);
+            }),
+        );
+      }
+      function itemFrom(card) {
+        return {
+          id: String(card.id),
+          title: card.title,
+          type: card.type,
+          year: card.year ?? null,
+          poster: card.poster ?? null,
+          genres: (card.genres || []).map((item) => ({ id: item.id, name: item.name })),
+        };
+      }
+      function toggleWant(card) {
+        const id = String(card.id);
+        if (profile.queroVer[id]) delete profile.queroVer[id];
+        else profile.queroVer[id] = itemFrom(card);
+        return saveProfile();
+      }
+      function skeletonShelf() {
+        return (
+          '<div class="shelf" aria-hidden="true">' +
+          Array.from({ length: 6 }, () => '<div class="skeleton skeleton-card"></div>').join("") +
+          "</div>"
+        );
+      }
+      function fetchShelf(params) {
+        const query = new URLSearchParams(params);
+        if (mineFilter && profile.services.length) query.set("catalogs", profile.services.join(","));
+        const key = "/api/discover?" + query.toString();
+        if (!shelfCache.has(key)) shelfCache.set(key, api(key));
+        return shelfCache
+          .get(key)
+          .then((data) => ({ items: data.items || [], nextCursor: data.nextCursor ?? null }))
+          .catch((error) => {
+            shelfCache.delete(key);
+            return { error: error.message };
+          });
+      }
+      function shelfMarkup(title, key, result) {
+        const body = result?.error
+          ? `<p class="msg" role="status">${esc(result.error)}</p>`
+          : result?.items?.length
+            ? `<div class="shelf" id="shelf-${key}">${result.items.map(cardMarkup).join("")}</div>`
+            : '<p class="msg">Nenhum título disponível nesta fileira.</p>';
+        return `<section class="section"><div class="section-head"><h2>${esc(title)}</h2><button class="text-link" data-see="${key}">Ver tudo</button></div>${body}</section>`;
+      }
+      function renderHome() {
+        const shelves = $("shelves");
+        $("home").setAttribute("aria-busy", "true");
+        const favorite = user && !user.isAnonymous ? favoriteGenre(profile.jaVi) : null;
+        const jobs = [
+          ...(favorite ? [{ key: "favorite", title: `Porque você curte ${favorite.name}`, params: { type: "movie", genre: favorite.id } }] : []),
+          { key: "movies", title: "Filmes em alta", params: { type: "movie" } },
+          { key: "series", title: "Séries em alta", params: { type: "series" } },
+          { key: "anime", title: "Animes e Desenhos", params: { type: "series", genre: "animation" } },
+        ];
+        shelves.innerHTML = jobs
+          .map(
+            (job) =>
+              `<section class="section"><div class="section-head"><h2>${esc(job.title)}</h2></div>${skeletonShelf()}</section>`,
+          )
+          .join("");
+        Promise.all(jobs.map(async (job) => [job.key, await fetchShelf(job.params)])).then((results) => {
+          const data = Object.fromEntries(results);
+          shelves.innerHTML = jobs.map((job) => shelfMarkup(job.title, job.key, data[job.key])).join("");
+          if (!user.isAnonymous && Object.keys(profile.queroVer || {}).length) {
+            const own = Object.entries(profile.queroVer).map(([id, item]) => ({ id, title: item.title || item.name || id, type: item.type || "movie", year: item.year, poster: item.poster, where: null }));
+            shelves.insertAdjacentHTML("afterbegin", shelfMarkup("Sua lista: Quero ver", "wanted", { items: own }));
+          }
+          bindTitles(shelves);
+          shelves
+            .querySelectorAll("[data-see]")
+            .forEach(
+              (button) =>
+                (button.onclick = () => {
+                  if (button.dataset.see === "wanted") {
+                    go("library");
+                  } else if (button.dataset.see === "favorite") {
+                    browseMode = "movie";
+                    genre = favorite?.id || "";
+                    go("browse");
+                    renderBrowse();
+                  } else {
+                    openNav(button.dataset.see === "movies" ? "movie" : button.dataset.see);
+                  }
+                }),
+            );
+          $("home").setAttribute("aria-busy", "false");
+        });
+      }
+      function renderGenres() {
+        const genreList = browseMode === "anime" ? [] : genres;
+        $("genreChips").innerHTML = genreList.length
+          ? [{ id: "", name: "Todos" }, ...genreList]
+              .map(
+                (item) =>
+                  `<button class="chip ${String(item.id) === genre ? "active" : ""}" data-genre="${esc(item.id)}" aria-pressed="${String(item.id) === genre}">${esc(item.name)}</button>`,
+              )
+              .join("")
+          : "";
+        $("genreChips")
+          .querySelectorAll("[data-genre]")
+          .forEach(
+            (button) =>
+              (button.onclick = () => {
+                genre = button.dataset.genre;
+                renderBrowse();
+              }),
+          );
+      }
+      function renderBrowse() {
+        const title = browseMode === "movie" ? "Filmes" : browseMode === "series" ? "Séries" : "Animes e Desenhos";
+        $("browseTitle").textContent = title;
+        renderGenres();
+        const note = $("filterNote");
+        note.hidden = user.isAnonymous || !profile.services.length;
+        if (profile.services.length)
+          note.innerHTML = mineFilter
+            ? 'Mostrando só os seus streamings · <button id="allServices">Ver todos</button>'
+            : 'Mostrando todos os streamings · <button id="mineServices">Só os meus</button>';
+        $("allServices")?.addEventListener("click", () => {
+          mineFilter = false;
+          renderBrowse();
+        });
+        $("mineServices")?.addEventListener("click", () => {
+          mineFilter = true;
+          renderBrowse();
+        });
+        const params = { type: browseMode === "anime" ? "series" : browseMode };
+        if (genre && browseMode !== "anime") {
+          params.genre = genre;
+          params.order = "rating";
+        }
+        if (browseMode === "anime") params.genre = "animation";
+        queryDiscover(params, $("browse"), $("browseGrid"));
+      }
+      async function queryDiscover(params, view, grid) {
+        const seq = ++loadSeq;
+        view.setAttribute("aria-busy", "true");
+        $("browseMore").innerHTML = "";
+        grid.innerHTML = '<div class="skeleton skeleton-grid" aria-label="Carregando títulos"></div>';
+        try {
+          const result = await fetchShelf(params);
+          if (seq !== loadSeq) return;
+          const list = (result.items || []).filter(
+            (card) =>
+              !mineFilter ||
+              card.where?.stream?.some((item) => profile.services.includes(String(item.serviceId))),
+          );
+          grid.innerHTML = result.error
+            ? `<p class="msg" role="alert">${esc(result.error)}</p>`
+            : list.length
+              ? list.map(cardMarkup).join("")
+              : '<p class="msg">Nenhum título disponível.</p>';
+          bindTitles(grid);
+          if (!result.error && result.nextCursor !== null) {
+            renderLoadMore(params, result.nextCursor, seq, view, grid, list);
+          }
+        } finally {
+          if (seq === loadSeq) view.setAttribute("aria-busy", "false");
+        }
+      }
+      function renderLoadMore(params, cursor, seq, view, grid, currentItems, loading = false) {
+        const root = $("browseMore");
+        root.innerHTML = `<button class="button" id="loadMore" ${loading ? "disabled" : ""}>${loading ? "Carregando…" : "Carregar mais"}</button>`;
+        const button = $("loadMore");
+        button.onclick = async () => {
+          button.disabled = true;
+          button.textContent = "Carregando…";
+          view.setAttribute("aria-busy", "true");
+          const query = new URLSearchParams(params);
+          query.set("cursor", cursor);
+          if (mineFilter && profile.services.length) query.set("catalogs", profile.services.join(","));
+          try {
+            const result = await fetchShelf(query);
+            if (seq !== loadSeq || activeView !== "browse") return;
+            if (result.error) throw Error(result.error);
+            const seen = new Set(currentItems.map((card) => String(card.id)));
+            const added = (result.items || []).filter((card) => {
+              if (seen.has(String(card.id))) return false;
+              seen.add(String(card.id));
+              return !mineFilter || card.where?.stream?.some((item) => profile.services.includes(String(item.serviceId)));
+            });
+            if (added.length) grid.insertAdjacentHTML("beforeend", added.map(cardMarkup).join(""));
+            currentItems.push(...added);
+            bindTitles(grid);
+            root.innerHTML = "";
+            if (result.nextCursor !== null) renderLoadMore(params, result.nextCursor, seq, view, grid, currentItems);
+          } catch (error) {
+            if (seq !== loadSeq || activeView !== "browse") return;
+            root.innerHTML = `<p class="msg" role="alert">${esc(error.message)}</p><button class="button" id="loadMore">Carregar mais</button>`;
+            $("loadMore").onclick = () => {
+              renderLoadMore(params, cursor, seq, view, grid, currentItems);
+              $("loadMore").click();
+            };
+          } finally {
+            if (seq === loadSeq) view.setAttribute("aria-busy", "false");
+          }
+        };
+      }
+      function renderSearch() {
+        const seq = ++loadSeq,
+          query = searchQuery;
+        const params = new URLSearchParams({ q: query, type: "movie" });
+        if (mineFilter && profile.services.length) params.set("catalogs", profile.services.join(","));
+        $("searchTitle").textContent = `Resultados para “${query}”`;
+        $("searchView").setAttribute("aria-busy", "true");
+        $("searchGrid").innerHTML =
+          '<div class="skeleton skeleton-grid" aria-label="Carregando resultados"></div>';
+        api("/api/search?" + params.toString())
+          .then((result) => {
+            if (seq !== loadSeq) return;
+            const filtered = result.filter(
+              (card) =>
+                !mineFilter ||
+                card.where?.stream?.some((item) => profile.services.includes(String(item.serviceId))),
+            );
+            $("searchGrid").innerHTML = filtered.length
+              ? filtered.map(cardMarkup).join("")
+              : '<p class="msg">Nenhum título corresponde à busca.</p>';
+            bindTitles($("searchGrid"));
+          })
+          .catch((error) => {
+            if (seq === loadSeq) $("searchGrid").textContent = error.message;
+          })
+          .finally(() => {
+            if (seq === loadSeq) $("searchView").setAttribute("aria-busy", "false");
+          });
+      }
+      $("searchForm").onsubmit = (event) => {
+        event.preventDefault();
+        const value = $("search").value.trim();
+        if (!value) return;
+        searchQuery = value;
+        $("clearSearch").hidden = false;
+        previousView = activeView;
+        go("searchView");
+        renderSearch();
+      };
+      $("clearSearch").onclick = () => {
+        $("search").value = "";
+        $("clearSearch").hidden = true;
+        go(previousView === "searchView" ? "home" : previousView);
+      };
+      function safeServiceLink(link) {
+        return safeUrl(link);
+      }
+      async function showDetail(id) {
+        go("detail");
+        $("detailBody").innerHTML =
+          '<div class="skeleton skeleton-grid" aria-label="Carregando título"></div>';
+        $("detail").setAttribute("aria-busy", "true");
+        try {
+          if (String(id).startsWith("lb:")) {
+            const raw = String(id).slice(3),
+              separator = raw.lastIndexOf("|"),
+              target = {
+                name: separator < 0 ? raw : raw.slice(0, separator),
+                year: separator < 0 || !raw.slice(separator + 1) ? null : Number(raw.slice(separator + 1)),
+              };
+            const results = await api(
+              "/api/search?" + new URLSearchParams({ q: target.name, type: "movie" }),
+            );
+            const match = pickMatch(results, target);
+            if (!match) throw Error("Filme não encontrado (404)");
+            id = match.id;
+          }
+          current = await api("/api/title/" + encodeURIComponent(id));
+          renderDetail();
+        } catch (error) {
+          $("detailBody").textContent = error.message;
+        } finally {
+          $("detail").setAttribute("aria-busy", "false");
+        }
+      }
+      function renderDetail() {
+        const card = current,
+          where = card.where || { status: "indisponivel", stream: [], rent: [], buy: [] },
+          id = String(card.id),
+          watched = profile.jaVi[id],
+          wanted = profile.queroVer[id],
+          backdrop = safeUrl(card.backdrop);
+        const categories = [
+          ["Assinatura", where.stream || [], "assinatura"],
+          ["Aluguel", where.rent || [], "aluguel"],
+          ["Compra", where.buy || [], "compra"],
+        ];
+        const groups = categories
+          .map(([label, items, kind]) =>
+            items.length
+              ? `<section><h3>${label}</h3><div class="prov-grid">${items.map((item) => `<article class="prov">${serviceLogo(item.imageSet?.lightThemeImage || item.logo, item.name)}<strong>${esc(item.name)}</strong><span class="small">${item.price ? esc(item.price) : ""}${item.addon?.name ? ` · ${esc(item.addon.name)}` : ""}</span>${safeServiceLink(item.link) ? `<a class="button primary" href="${esc(safeServiceLink(item.link))}" target="_blank" rel="noopener" data-click="${esc(item.serviceId)}" data-kind="${kind}">${kind === "assinatura" ? "Assistir: " + esc(item.name) : kind === "aluguel" ? "Alugar" : "Comprar"}</a>${kind === "assinatura" ? '<span class="small">Abre o app ou site oficial do serviço.</span>' : ""}` : '<span class="small">Link indisponível</span>'}</article>`).join("")}</div></section>`
+              : "",
+          )
+          .join("");
+        const bg = backdrop
+          ? `background-image:url('${esc(backdrop)}')`
+          : "background:linear-gradient(145deg,#17141f,var(--bg) 75%)";
+        const personalControls = user.isAnonymous
+          ? accountPromptMarkup()
+          : `<button class="button primary" id="want">${wanted ? "Remover de Quero ver" : "Quero ver"}</button><div class="card"><label for="rating"><b>Já vi — nota pessoal (1 a 10)</b></label><div class="row"><input id="rating" type="number" min="1" max="10" step="1" value="${watched?.nota ?? ""}" placeholder="Nota opcional"><button class="button" id="watched">${watched ? "Atualizar" : "Marcar como já vi"}</button></div><button class="button" id="unwatch" ${watched ? "" : "hidden"}>Remover de Já vi</button></div>`;
+        $("detailBody").innerHTML =
+          `<div class="detail-hero" style="${bg}"><div class="detail-top">${safeUrl(card.poster) ? `<img class="detail-poster" src="${esc(safeUrl(card.poster))}" alt="" loading="lazy">` : `<div class="detail-poster poster-fallback">${esc(card.title)}</div>`}<div class="detail-copy"><h1>${esc(card.title)}</h1><div class="small">${card.type === "series" ? "Série" : "Filme"}${card.year ? ` · ${esc(card.year)}` : ""}${card.runtime ? ` · ${esc(card.runtime)} min` : ""}</div>${card.rating != null ? `<div class="small">Nota média ${esc(card.rating)}/10</div>` : ""}<div>${(card.genres || []).map((item) => `<span class="tag">${esc(typeof item === "string" ? item : item.name)}</span>`).join("")}</div></div></div></div><section class="detail-section"><p>${esc(card.overview || "Sem sinopse disponível.")}</p><div class="card"><h2>Onde assistir no Brasil</h2>${groups || "<p>Este título não está disponível no Brasil.</p>"}</div>${personalControls}</section>`;
+        bindAccountPrompt($("detailBody"));
+        $("want")?.addEventListener("click", async () => {
+          await toggleWant(card);
+          renderDetail();
+        });
+        $("watched")?.addEventListener("click", async () => {
+          const raw = $("rating").value,
+            nota = raw === "" ? null : Number(raw);
+          if (nota !== null && (!Number.isInteger(nota) || nota < 1 || nota > 10)) {
+            alert("A nota deve ser um número entre 1 e 10.");
+            return;
+          }
+          profile.jaVi[id] = { ...itemFrom(card), nota };
+          delete profile.queroVer[id];
+          await saveProfile();
+          renderDetail();
+        });
+        $("unwatch")?.addEventListener("click", async () => {
+          delete profile.jaVi[id];
+          await saveProfile();
+          renderDetail();
+        });
+        document
+          .querySelectorAll("[data-click]")
+          .forEach(
+            (link) =>
+              (link.onclick = () =>
+                addDoc(collection(db, "clicks"), {
+                  at: serverTimestamp(),
+                  showId: id,
+                  title: card.title,
+                  serviceId: String(link.dataset.click),
+                  kind: link.dataset.kind,
+                }).catch(() => {})),
+          );
+      }
+      function renderLibrary() {
+        if (user.isAnonymous) {
+          $("library").innerHTML = `<h1 class="view-title">Minha lista</h1>${accountPromptMarkup()}`;
+          bindAccountPrompt($("library"));
+          return;
+        }
+        const draw = (target, object, watched) => {
+          const entries = Object.entries(object);
+          $(target).innerHTML = entries.length
+            ? entries
+                .map(
+                  ([id, item]) =>
+                    `<div class="list-item">${cardMarkup({ id, title: item.title || item.name || id, type: item.type || "movie", year: item.year, rating: null, poster: item.poster, where: null })}<div class="small">${watched && item.nota != null ? `Sua nota ${esc(item.nota)}` : ""}</div><button class="remove" data-del="${esc(id)}">Remover</button></div>`,
+                )
+                .join("")
+            : '<p class="msg">Esta lista ainda está vazia.</p>';
+          bindTitles($(target));
+          $(target)
+            .querySelectorAll("[data-del]")
+            .forEach(
+              (button) =>
+                (button.onclick = async () => {
+                  delete object[button.dataset.del];
+                  await saveProfile();
+                  renderLibrary();
+                }),
+            );
+        };
+        draw("wantList", profile.queroVer, false);
+        draw("watchedList", profile.jaVi, true);
+        const tabs = [$("wantTab"), $("watchedTab")];
+        const activate = (n, focus) => { activeLibraryTab = n; tabs.forEach((tab, i) => { tab.setAttribute("aria-selected", String(i === n)); tab.tabIndex = i === n ? 0 : -1; $(i ? "watchedPanel" : "wantPanel").hidden = i !== n; if (focus && i === n) tab.focus(); }); };
+        activate(activeLibraryTab, false);
+        tabs.forEach((tab, i) => { tab.onclick = () => activate(i); tab.onkeydown = e => { if (["ArrowLeft", "ArrowRight", "Home", "End"].includes(e.key)) { e.preventDefault(); activate(e.key === "Home" ? 0 : e.key === "End" ? 1 : 1 - i, true); } }; });
+      }
+      function renderHeaderProfile() {
+        const name = user.displayName || user.email || "Perfil";
+        $("profileButton").onclick = (event) => { event.preventDefault(); if (user.isAnonymous) showAccountPrompt(); else go("profile"); };
+        $("ctaLabel").textContent = user.isAnonymous ? "Criar conta" : "Meu perfil";
+        const headerAvatar = $("headerAvatar");
+        headerAvatar.textContent = (user.displayName || user.email || "?").trim().charAt(0).toUpperCase() || "?";
+        headerAvatar.classList.toggle("visible", !user.isAnonymous);
+        $("profileButton").setAttribute("aria-label", user.isAnonymous ? "Criar conta" : "Perfil de " + name);
+      }
+      function renderProfile() {
+        if (user.isAnonymous) {
+          $("accountProfile").hidden = true;
+          $("anonymousProfile").hidden = false;
+          $("anonymousProfile").innerHTML = accountPromptMarkup();
+          bindAccountPrompt($("anonymousProfile"));
+          return;
+        }
+        $("accountProfile").hidden = false;
+        $("anonymousProfile").hidden = true;
+        const initial = (user.displayName || user.email || "?").trim().charAt(0).toUpperCase() || "?";
+        const avatar = user.photoURL
+          ? `<img class="avatar large" src="${esc(safeUrl(user.photoURL) || "")}" alt="${esc(user.displayName || "")}">`
+          : `<div class="avatar large" aria-label="${esc(user.displayName || "Perfil")}">${esc(initial)}</div>`;
+        $("profileAvatar").innerHTML = avatar;
+        if (!document.querySelector(".profile-active-copy")) $("profileName").insertAdjacentHTML("beforebegin", "<strong class=\"profile-active-copy\">Perfil ativo</strong>");
+        if (!document.querySelector(".profile-version-note")) $("profileEmail").insertAdjacentHTML("afterend", "<p class=\"small profile-version-note\">Nesta versão cada conta tem um perfil.</p>");
+        $("profileName").textContent = user.displayName || user.email || "Perfil";
+        $("profileEmail").textContent = user.email || "";
+        $("wantCount").textContent = `Quero ver: ${Object.keys(profile.queroVer).length}`;
+        $("watchedCount").textContent = `Já vi: ${Object.keys(profile.jaVi).length}`;
+        $("mineToggle").checked = mineFilter;
+        const root = $("servicesGrid");
+        root.innerHTML = services
+          .map((service) => {
+            const id = String(service.id),
+              selected = profile.services.includes(id);
+            return `<button class="service-card" data-service="${esc(id)}" aria-pressed="${selected}">${serviceLogo(logoFor(service), service.name)}<span>${esc(service.name)}</span>${selected ? '<span class="check" aria-hidden="true">✓</span>' : ""}</button>`;
+          })
+          .join("");
+        root.querySelectorAll("[data-service]").forEach(
+          (button) =>
+            (button.onclick = async () => {
+              const id = button.dataset.service,
+                had = profile.services.includes(id);
+              profile.services = had
+                ? profile.services.filter((value) => value !== id)
+                : [...profile.services, id];
+              if (!had) mineFilter = true;
+              else if (!profile.services.length) mineFilter = false;
+              await saveProfile();
+              renderProfile();
+              if (activeView === "home") renderHome();
+              else if (activeView === "browse") renderBrowse();
+            }),
+        );
+      }
+      $("mineToggle").onchange = () => {
+        mineFilter = $("mineToggle").checked && profile.services.length > 0;
+        renderProfile();
+        if (activeView === "home") renderHome();
+        else if (activeView === "browse") renderBrowse();
+      };
+      $("importCsv").onclick = async () => {
+        const file = $("csvFile").files[0];
+        if (!file) {
+          $("importMessage").textContent = "Escolha um arquivo CSV.";
+          return;
+        }
+        try {
+          const imported = parseLetterboxdCsv(await file.text());
+          let added = 0;
+          for (const movie of imported) {
+            const key = "lb:" + movie.name + "|" + (movie.year ?? "");
+            if (
+              !Object.values(profile.queroVer).some(
+                (item) => item.title === movie.name && item.year === movie.year,
+              )
+            ) {
+              profile.queroVer[key] = {
+                id: key,
+                title: movie.name,
+                year: movie.year,
+                type: "movie",
+                importado: true,
+              };
+              added++;
+            }
+          }
+          profile.importacoes.push({ at: new Date().toISOString(), total: imported.length });
+          await saveProfile();
+          $("importMessage").textContent = `${added} título(s) importado(s).`;
+          $("wantCount").textContent = `Quero ver: ${Object.keys(profile.queroVer).length}`;
+        } catch (error) {
+          $("importMessage").textContent = "Não foi possível importar o arquivo: " + error.message;
+        }
+      };
+      if (configured) {
+        const app = initializeApp(firebaseConfig);
+        auth = getAuth(app);
+        db = getFirestore(app);
+        $("signIn").onclick = async () => {
+          $("signIn").disabled = true;
+          $("configMessage").textContent = "";
+          try {
+            await signInWithPopup(auth, new GoogleAuthProvider());
+          } catch (error) {
+            $("configMessage").textContent = authError(error.code) || "";
+          } finally {
+            $("signIn").disabled = false;
+          }
+        };
+        onAuthStateChanged(auth, async (authenticatedUser) => {
+          user = authenticatedUser;
+          $("login").hidden = Boolean(user);
+          window.loginShaderVisibility?.(!user);
+          $("app").hidden = !user;
+          if (!user) {
+            shelfCache.clear();
+            profile = { services: [], queroVer: {}, jaVi: {}, importacoes: [] };
+            mineFilter = false;
+            $("configMessage").textContent = "";
+            if (configured) setLoginMode(createAccountAfterSignOut ? "signup" : "login", createAccountAfterSignOut);
+            createAccountAfterSignOut = false;
+            loadSeq++;
+            document.querySelectorAll(".view").forEach((view) => view.classList.remove("active"));
+            return;
+          }
+          const snapshot = user.isAnonymous ? null : await getDoc(userRef());
+          profile = snapshot?.exists()
+            ? { services: [], queroVer: {}, jaVi: {}, importacoes: [], ...snapshot.data() }
+            : { services: [], queroVer: {}, jaVi: {}, importacoes: [] };
+          if (!user.isAnonymous && !snapshot.exists()) await saveProfile();
+          mineFilter = user.isAnonymous ? false : profile.services.length > 0;
+          renderHeaderProfile();
+          renderNav();
+          try {
+            [services, genres] = await Promise.all([api("/api/services"), api("/api/genres")]);
+          } catch {
+            services = [];
+            genres = [];
+          }
+          const fromSignup = signupTask;
+          if (fromSignup) {
+            await fromSignup.catch(() => {});
+            setLoginMode("login");
+            renderHeaderProfile();
+            previousView = "home";
+            go("profile");
+            return;
+          }
+          go("home");
+          renderHome();
+        });
+      }
+    </script>
+  </body>
+</html>
