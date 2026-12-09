@@ -1,6 +1,7 @@
 {
   "name": "streamly-mvp",
   "private": true,
+  "engines": { "node": ">=22.9" },
   "version": "0.1.0",
   "type": "module",
   "scripts": {
